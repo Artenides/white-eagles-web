@@ -13,6 +13,8 @@ let roster = {
 };
 let sort = { key: 'name', dir: 'asc' };
 let search = '';
+let level60Only = false;
+let typeFilter = '';
 let page = 1;
 const PAGE_SIZE = 10;
 
@@ -147,6 +149,9 @@ function filteredSortedCharacters() {
       String(c.rank).toLowerCase().includes(q)
     );
   }
+  if (level60Only) rows = rows.filter(c => Number(c.level) === 60);
+  if (typeFilter === 'main') rows = rows.filter(c => !c.isAlt);
+  else if (typeFilter === 'alt') rows = rows.filter(c => c.isAlt);
   rows = [...rows];
   const dir = sort.dir === 'asc' ? 1 : -1;
   rows.sort((a, b) => {
@@ -157,6 +162,7 @@ function filteredSortedCharacters() {
     else if (sort.key === 'class') { av = a.class; bv = b.class; }
     else if (sort.key === 'zone') { av = a.zone; bv = b.zone; }
     else if (sort.key === 'online') { av = a.online ? 1 : 0; bv = b.online ? 1 : 0; }
+    else if (sort.key === 'type') { av = a.isAlt ? 1 : 0; bv = b.isAlt ? 1 : 0; }
     else if (sort.key.startsWith('raid:')) {
       const raidName = sort.key.slice(5);
       av = a.raids[raidName]?.ready ? 1 : 0;
@@ -181,13 +187,14 @@ function renderTable() {
   const hasZone = roster.characters.some(c => c.zone);
   const hasNote = roster.characters.some(c => c.note);
   const hasOnline = roster.characters.some(c => c.online !== null);
-  const columnCount = 4 + (hasZone ? 1 : 0) + (hasNote ? 1 : 0) + (hasOnline ? 1 : 0) + roster.raidNames.length;
+  const columnCount = 5 + (hasZone ? 1 : 0) + (hasNote ? 1 : 0) + (hasOnline ? 1 : 0) + roster.raidNames.length;
 
   thead.innerHTML = `<tr>
     <th><button class="sort-header" data-sort="name">Character <span>${sortIndicator('name')}</span></button></th>
     <th><button class="sort-header" data-sort="class">Class <span>${sortIndicator('class')}</span></button></th>
     <th><button class="sort-header" data-sort="level">Level <span>${sortIndicator('level')}</span></button></th>
     <th><button class="sort-header" data-sort="rank">Rank <span>${sortIndicator('rank')}</span></button></th>
+    <th><button class="sort-header" data-sort="type">Type <span>${sortIndicator('type')}</span></button></th>
     ${hasOnline ? `<th><button class="sort-header" data-sort="online">Online <span>${sortIndicator('online')}</span></button></th>` : ''}
     ${hasZone ? `<th><button class="sort-header" data-sort="zone">Zone <span>${sortIndicator('zone')}</span></button></th>` : ''}
     ${hasNote ? `<th>Note</th>` : ''}
@@ -205,6 +212,7 @@ function renderTable() {
     <td>${escapeHtml(c.class)}</td>
     <td>${escapeHtml(c.level)}</td>
     <td>${escapeHtml(c.rank)}</td>
+    <td class="center"><span class="status-chip ${c.isAlt ? 'missing' : 'ready'}">${c.isAlt ? 'Alt' : 'Main'}</span></td>
     ${hasOnline ? `<td class="center"><span class="status-chip ${c.online ? 'ready' : 'missing'}">${c.online ? 'Online' : 'Offline'}</span></td>` : ''}
     ${hasZone ? `<td>${escapeHtml(c.zone)}</td>` : ''}
     ${hasNote ? `<td>${escapeHtml(c.note)}</td>` : ''}
@@ -265,6 +273,18 @@ document.addEventListener('click', event => {
 document.addEventListener('input', event => {
   if (event.target.id === 'roster-search') {
     search = event.target.value;
+    page = 1;
+    renderTable();
+  }
+});
+
+document.addEventListener('change', event => {
+  if (event.target.id === 'filter-level-60') {
+    level60Only = event.target.checked;
+    page = 1;
+    renderTable();
+  } else if (event.target.id === 'filter-type') {
+    typeFilter = event.target.value;
     page = 1;
     renderTable();
   }

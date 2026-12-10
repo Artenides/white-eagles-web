@@ -126,7 +126,7 @@ html, body {
 .chip-breakdown .count-main { color: var(--text); }
 .chip-breakdown .count-alt { color: var(--muted); }
 
-.toolbar { margin-bottom: 1rem; }
+.toolbar { margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
 #roster-search {
   width: 100%;
@@ -139,6 +139,25 @@ html, body {
   font-size: 0.9rem;
 }
 #roster-search:focus { outline: none; border-color: var(--gold); }
+
+.toolbar-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.toolbar-select {
+  padding: 0.5rem 0.7rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+.toolbar-select:focus { outline: none; border-color: var(--gold); }
 
 .status-message {
   padding: 0.75rem 1rem;
