@@ -73,6 +73,8 @@ function normalizeRoster(raw) {
       rankIndex: Number.isFinite(entry.guildRankIndex) ? entry.guildRankIndex : (Number.isFinite(entry.rankIndex) ? entry.rankIndex : 999),
       zone: entry.zone || '',
       note: entry.note || '',
+      officerNote: entry.officerNote || '',
+      isAlt: /\balt\b/i.test(entry.note || '') || /\balt\b/i.test(entry.officerNote || ''),
       online: typeof entry.online === 'boolean' ? entry.online : null,
       raids
     };
@@ -116,18 +118,22 @@ function renderGuildMeta() {
 
 function renderClassSummary() {
   const counts = new Map();
+  let mains = 0;
+  let alts = 0;
   roster.characters.forEach(c => {
     const key = c.classFileName || c.class || 'Unknown';
-    const entry = counts.get(key) || { label: c.class || key, count: 0 };
-    entry.count += 1;
+    const entry = counts.get(key) || { label: c.class || key, mains: 0, alts: 0 };
+    if (c.isAlt) { entry.alts += 1; alts += 1; } else { entry.mains += 1; mains += 1; }
     counts.set(key, entry);
   });
-  const rows = [...counts.entries()].sort((a, b) => b[1].count - a[1].count);
-  byId('class-summary').innerHTML = rows.map(([key, { label, count }]) => `
+  const rows = [...counts.entries()].sort((a, b) => (b[1].mains + b[1].alts) - (a[1].mains + a[1].alts));
+  byId('character-summary').textContent = `${mains} Main${mains === 1 ? '' : 's'} · ${alts} Alt${alts === 1 ? '' : 's'}`;
+  byId('class-summary').innerHTML = rows.map(([key, { label, mains, alts }]) => `
     <div class="class-chip">
       <img src="${classIcon(key)}" alt="" onerror="this.style.display='none'">
       <span>${escapeHtml(label)}</span>
-      <strong>${count}</strong>
+      <strong>${mains + alts}</strong>
+      <span class="chip-breakdown"><span class="count-main">${mains} Main</span> / <span class="count-alt">${alts} Alt</span></span>
     </div>`).join('');
 }
 

@@ -122,6 +122,9 @@ html, body {
 .class-chip img { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border-strong); }
 .class-chip span { font-size: 0.85rem; color: var(--text); }
 .class-chip strong { color: var(--gold); font-size: 0.9rem; }
+.chip-breakdown { font-size: 0.75rem; color: var(--muted); }
+.chip-breakdown .count-main { color: var(--text); }
+.chip-breakdown .count-alt { color: var(--muted); }
 
 .toolbar { margin-bottom: 1rem; }
 
